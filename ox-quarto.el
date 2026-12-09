@@ -1164,7 +1164,14 @@ STYLE is the citation style.  INFO is the export state."
         (concat common-prefix refs common-suffix)
       (concat "[" common-prefix refs common-suffix "]"))))
 
+(defun org-quarto--bibliography-export (_keys _files _style _props _backend _info)
+  "Export a #+PRINT_BIBLIOGRAPHY: keyword as a Quarto refs div.
+Quarto places the generated reference list inside the div with id
+`refs' instead of at the end of the document."
+  "::: {#refs}\n:::\n")
+
 (org-cite-register-processor 'quarto
+  :export-bibliography #'org-quarto--bibliography-export
   :export-citation #'org-quarto--citation-export)
 
 (add-to-list 'org-cite-export-processors '(quarto . (quarto)))

@@ -1,8 +1,9 @@
 #+TITLE: ox-quarto example file
 #+AUTHOR: ox-quarto contributors
-#+DATE: <2026-06-01 Mon>
+#+DATE: 2026-06-01
 #+BIBLIOGRAPHY: ox-quarto-example.bib
 #+OPTIONS: toc:nil
+#+PROPERTY: header-args :eval no
 #+QUARTO_FRONTMATTER: ox-quarto-example.yaml
 #+QUARTO_PREVIEW_ARGS: --port 4444
 #+QUARTO_RENDER_ARGS: --to pdf --pdf-engine=lualatex
@@ -30,16 +31,49 @@ This is a collapsible note.
 
 * Citations
 
-[cite:@abelsonStructureInterpretationComputer1996].
+An erroneous claim based on an article I skimmed but did not understand [cite:@abelsonStructureInterpretationComputer1996].
 
 * Source code blocks
 
 #+BEGIN_SRC R
+#| label: fig-histogram
 #| echo: false
-#| fig-cap: My figure's caption.
-hist(rnorm(100))
+#| fig-cap: Nice distribution you've got there.
+set.seed(5)
+x <- rnorm(100)
+hist(x)
 #+END_SRC
 
+The mean of that nice distribution is src_R{mean(x)}.
+
+* Tables
+
+#+NAME: tbl-left
+#+CAPTION: Export my table.
+| Col1 | Col2 | Col3 |
+|------+------+-----|
+| A    | B    | C   |
+
+#+NAME: tbl-center
+#+ATTR_QUARTO: :align ccc
+#+CAPTION: Table exported with center-aligned cells
+| Col1 | Col2 | Col3 |
+|------+------+------|
+| A    | B    | C   |
+
+* Figures
+
+#+ATTR_QUARTO: :width 2in :class lightbox
+#+CAPTION: This is an elephant
+#+NAME: fig:elephant
+[[./elephant.jpg]]
+
+Then we can reference [[fig:elephant]].
+
+* References
+#+PRINT_BIBLIOGRAPHY:
+
+* Local variables :noexport:
 # Local Variables:
 # org-cite-global-bibliography: nil
 # citar-bibliography: nil

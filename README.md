@@ -107,6 +107,13 @@ The following `org-cite` citation styles are supported:
 | Suppress author (`:na`) | `[cite/na:@key]` | `[-@key]` |
 | Text citation (`:t`) | `[cite/t:@key]` | `@key` |
 
+A `#+PRINT_BIBLIOGRAPHY:` keyword exports as a Quarto `refs` div, so the reference list appears at that spot instead of at the end of the document:
+
+```markdown
+::: {#refs}
+:::
+```
+
 ### Cross-references
 
 Bare internal links whose targets begin with one of [Quarto's reserved cross-reference prefixes](https://quarto.org/docs/authoring/cross-references.html) (`fig`, `tbl`, `sec`, `eq`, etc.) are transcoded to `@`-references. Both Quarto's `prefix-name` form and the Org-style `prefix:name` form are accepted; the colon is converted to a hyphen on export:
