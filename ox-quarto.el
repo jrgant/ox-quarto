@@ -379,33 +379,35 @@ called with no arguments in the compilation buffer after it starts."
 
 (defun org-quarto--parse-parameters (params-str)
   "Parse a PARAMS-STR of `:key value' pairs into a plist.
-Values enclosed in double quotes have the quotes stripped."
+A double-quoted value may contain whitespace.  Values are kept as
+written, quotes included, like `org-export-read-attribute' does."
   (when (and params-str (org-string-nw-p params-str))
     (let ((result '())
           (remaining (string-trim params-str)))
       (while (string-match "\\(:[^ \t\n]+\\)\\s-+\\(\"[^\"]*\"\\|[^ \t\n]+\\)" remaining)
         (let ((key (intern (match-string 1 remaining)))
               (val (match-string 2 remaining)))
-          (when (string-match "\\`\"\\(.*\\)\"\\'" val)
-            (setq val (match-string 1 val)))
           (setq result (plist-put result key val))
           (setq remaining (substring remaining (match-end 0)))))
       result)))
 
 (defun org-quarto--build-div-header (block-type id extra-classes attributes)
   "Build a Quarto fenced div header string.
-BLOCK-TYPE is the primary class (from the Org block name).  ID is an
+BLOCK-TYPE is the primary class (from the Org block name), except
+that the reserved name `_div' adds no class, giving an unnamed div;
+with nothing else to put in braces, the header is a bare `:::'.  ID is an
 optional element id.  EXTRA-CLASSES is an optional space-separated string
 of additional CSS classes.  ATTRIBUTES is the full parsed plist from
 #+ATTR_QUARTO: and/or inline parameters, from which key-value pairs
-\(excluding :id, :class, and :title) are rendered as key=\"value\"
-attributes."
+\(excluding :id, :class, and :title) are rendered as key=value
+attributes, with values as written (see `org-quarto--attr-value')."
   (let ((parts '()))
     ;; ID
     (when (and id (org-string-nw-p id))
       (push (concat "#" id) parts))
-    ;; Primary class from block type
-    (push (concat "." block-type) parts)
+    ;; Primary class from block type (none for the reserved `_div')
+    (unless (string= block-type "_div")
+      (push (concat "." block-type) parts))
     ;; Extra classes
     (when (and extra-classes (org-string-nw-p extra-classes))
       (dolist (cls (split-string extra-classes "[ \t]+" t))
@@ -416,8 +418,12 @@ attributes."
         (let ((key (pop plist))
               (val (pop plist)))
           (unless (memq key '(:id :class :title))
-            (push (format "%s=\"%s\"" (substring (symbol-name key) 1) val) parts)))))
-    (concat "::: {" (mapconcat #'identity (nreverse parts) " ") "}")))
+            (push (format "%s=%s" (substring (symbol-name key) 1)
+                          (org-quarto--attr-value val))
+                  parts)))))
+    (if parts
+        (concat "::: {" (mapconcat #'identity (nreverse parts) " ") "}")
+      ":::")))
 
 
 ;;; Interactive functions
@@ -567,8 +573,8 @@ Uses the same tokenization as `org-quarto--wrangle-options'."
 
 (defun org-quarto--strip-and-parse-format-block (yaml-str)
   "Remove the top-level `format:' block from YAML-STR and parse it.
-Returns (STRIPPED-YAML . FORMAT-ALIST) where STRIPPED-YAML has the
-`format:' key and all its nested content removed, and FORMAT-ALIST is an
+Returns (STRIPPED-YAML . FMT-ALIST) where STRIPPED-YAML has the
+`format:' key and all its nested content removed, and FMT-ALIST is an
 alist of (FORMAT-NAME . ((KEY . VALUE) ...)) built from the block.
 Block scalar values (indicated by `|' or `>') are preserved verbatim,
 including their continuation lines.  Nested mappings are not supported."
@@ -576,10 +582,10 @@ including their continuation lines.  Nested mappings are not supported."
         (state 'top)
         (current-fmt nil)
         (current-key nil)
-        (format-alist '())
+        (fmt-alist '())
         (stripped '()))
     (cl-flet ((add-opt (key val)
-                (let ((entry (assoc current-fmt format-alist)))
+                (let ((entry (assoc current-fmt fmt-alist)))
                   (when entry
                     (setcdr entry (append (cdr entry) (list (cons key val)))))
                   (setq current-key key)
@@ -596,7 +602,7 @@ including their continuation lines.  Nested mappings are not supported."
             ;; Blank line or 6+-space continuation: append to current key's value
             ((or (string-match "\\`[[:space:]]*\\'" line)
                  (string-match "\\`      " line))
-             (let* ((entry (assoc current-fmt format-alist))
+             (let* ((entry (assoc current-fmt fmt-alist))
                     (key-entry (when entry (assoc current-key (cdr entry)))))
                (when key-entry
                  (setcdr key-entry (concat (cdr key-entry) "\n" line)))))
@@ -609,8 +615,8 @@ including their continuation lines.  Nested mappings are not supported."
              (setq state 'in-format-entry)
              (setq current-fmt (match-string 1 line))
              (setq current-key nil)
-             (unless (assoc current-fmt format-alist)
-               (push (cons current-fmt '()) format-alist)))
+             (unless (assoc current-fmt fmt-alist)
+               (push (cons current-fmt '()) fmt-alist)))
             ;; Non-indented non-blank: new top-level key
             ((string-match "\\`[^ \t]" line)
              (setq state 'top)
@@ -629,8 +635,8 @@ including their continuation lines.  Nested mappings are not supported."
             ((string-match "\\`  \\([a-zA-Z0-9_-]+\\):[[:space:]]*\\'" line)
              (setq current-fmt (match-string 1 line))
              (setq current-key nil)
-             (unless (assoc current-fmt format-alist)
-               (push (cons current-fmt '()) format-alist))
+             (unless (assoc current-fmt fmt-alist)
+               (push (cons current-fmt '()) fmt-alist))
              (setq state 'in-format-entry))
             ;; Non-indented non-blank: new top-level key
             ((string-match "\\`[^ \t]" line)
@@ -639,7 +645,7 @@ including their continuation lines.  Nested mappings are not supported."
              (setq current-key nil)
              (push line stripped)))))))
     (cons (string-trim-right (mapconcat #'identity (nreverse stripped) "\n"))
-          (nreverse format-alist))))
+          (nreverse fmt-alist))))
 
 (defun org-quarto--merge-format-alists (base override)
   "Merge BASE and OVERRIDE format alists; OVERRIDE takes precedence on conflicts.
@@ -659,10 +665,10 @@ Formats present in only one alist are included unchanged."
           (push (cons fmt (copy-alist override-opts)) result))))
     result))
 
-(defun org-quarto--format-alist-to-yaml (format-alist)
-  "Return a YAML `format:' block string from FORMAT-ALIST.
-FORMAT-ALIST is ((format-name . ((key . value) ...)) ...)."
-  (when format-alist
+(defun org-quarto--format-alist-to-yaml (fmt-alist)
+  "Return a YAML `format:' block string from FMT-ALIST.
+FMT-ALIST is ((format-name . ((key . value) ...)) ...)."
+  (when fmt-alist
     (concat "\nformat:\n"
             (mapconcat
              (lambda (fmt-pair)
@@ -673,7 +679,7 @@ FORMAT-ALIST is ((format-name . ((key . value) ...)) ...)."
                                       (concat "    " (car opt) ": "
                                               (string-trim-right (cdr opt))))
                                     opts "\n"))))
-             format-alist
+             fmt-alist
              "\n")
             "\n")))
 
@@ -822,9 +828,9 @@ callout titles)."
                        (cl-loop for (key val) on inline-params by #'cddr
                                 do (setq merged (plist-put merged key val)))
                        merged))
-         (id (plist-get attributes :id))
-         (extra-classes (plist-get attributes :class))
-         (title (plist-get attributes :title))
+         (id (org-quarto--unquote (plist-get attributes :id)))
+         (extra-classes (org-quarto--unquote (plist-get attributes :class)))
+         (title (org-quarto--unquote (plist-get attributes :title)))
          (header (org-quarto--build-div-header block-type id extra-classes attributes)))
     (concat header "\n"
             ;; Emit title as ## heading if provided
@@ -839,7 +845,7 @@ callout titles)."
 
 ;; Tables
 
-(defun org-quarto-table-cell (table-cell contents _info)
+(defun org-quarto-table-cell (_table-cell contents _info)
   "Transcode a TABLE-CELL element into a Markdown pipe table cell."
   (concat " " (org-trim (or contents "")) " |"))
 
@@ -928,12 +934,10 @@ Multiple #+ATTR_QUARTO: lines are supported and merged."
   (if (not (eq (org-element-property :type table) 'org))
       (org-html-table table contents info)
     (let* ((attr (org-export-read-attribute :attr_quarto table))
-           (align-spec (let ((a (plist-get attr :align)))
-                         (when a (if (stringp a) a (format "%s" a)))))
+           (align-spec (org-quarto--unquote (plist-get attr :align)))
            (label (org-quarto--xref-label
                    (or (org-element-property :name table)
-                       (let ((l (plist-get attr :label)))
-                         (when l (if (stringp l) l (format "%s" l)))))))
+                       (org-quarto--unquote (plist-get attr :label)))))
            (caption (when-let* ((c (org-export-get-caption table)))
                       (org-export-data c info)))
            (col-widths (org-quarto--table-col-widths table))
@@ -981,14 +985,24 @@ becomes `fig-elephant'.  Other names are returned unchanged."
               (substring name (match-end 0)))
     name))
 
+(defun org-quarto--unquote (val)
+  "Return VAL as a string without surrounding double quotes, or nil.
+`org-export-read-attribute' keeps the quotes a user writes around a
+value; strip them where the value is not emitted as an attribute."
+  (when val
+    (let ((v (if (stringp val) val (format "%s" val))))
+      (if (string-match "\\`\"\\(.*\\)\"\\'" v)
+          (match-string 1 v)
+        v))))
+
 (defun org-quarto--attr-value (val)
-  "Format VAL for a Pandoc attribute block, quoting only when needed.
-Surrounding double quotes, kept by `org-export-read-attribute', are
-stripped first."
+  "Format VAL for a Pandoc attribute block, as the user wrote it.
+Quoting is left to the user: `:key \"v\"' gives key=\"v\" and `:key v'
+gives key=v.  Only an unquoted value containing whitespace or `}',
+which would otherwise break the attribute block, is quoted."
   (let ((v (if (stringp val) val (format "%s" val))))
-    (when (string-match "\\`\"\\(.*\\)\"\\'" v)
-      (setq v (match-string 1 v)))
-    (if (string-match-p "[ \t\n\"}]" v)
+    (if (and (not (string-match-p "\\`\".*\"\\'" v))
+             (string-match-p "[ \t\n}]" v))
         (format "\"%s\"" (replace-regexp-in-string "\"" "\\\\\"" v))
       v)))
 
@@ -1019,8 +1033,7 @@ classes.  INFO is a plist used as a communication channel."
       (let* ((attr (org-export-read-attribute :attr_quarto paragraph))
              (label (org-quarto--xref-label
                      (or (org-element-property :name paragraph)
-                         (let ((l (plist-get attr :label)))
-                           (when l (if (stringp l) l (format "%s" l)))))))
+                         (org-quarto--unquote (plist-get attr :label)))))
              (caption (when-let* ((c (org-export-get-caption paragraph)))
                         (org-export-data c info)))
              (parts '()))

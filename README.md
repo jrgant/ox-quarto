@@ -143,6 +143,19 @@ This appears in the margin.
 
 This works for any Quarto div type: callouts (`callout-note`, `callout-warning`, etc.), content visibility (`content-hidden`, `content-visible`), column layouts (`column-margin`), and more.
 
+#### Unnamed divs
+
+The reserved block name `_div` exports a div without a class, for when only an id or attributes are needed (for example, a figure panel):
+
+```org
+#+ATTR_QUARTO: :id fig-panel :layout-ncol 2
+#+BEGIN__div
+...
+#+END__div
+```
+
+exports to `::: {#fig-panel layout-ncol=2}`. With no id, classes or attributes, it exports to a bare `:::`.
+
 #### Callout titles
 
 For callout blocks, use the `:title` parameter on the `#+BEGIN_` line:
@@ -176,11 +189,13 @@ This is a collapsible note.
 exports to:
 
 ```markdown
-::: {#my-note .callout-note collapse="true"}
+::: {#my-note .callout-note collapse=true}
 ## Collapsible note
 This is a collapsible note.
 :::
 ```
+
+Attribute values are passed through as you write them, so quoting is up to you: `:collapse true` gives `collapse=true` and `:collapse "true"` gives `collapse="true"`. An unquoted value containing whitespace or `}` is quoted automatically, since it would otherwise break the attribute block. `:id`, `:class` and `:title` are not attributes, so quotes around them are dropped.
 
 ### Footnotes
 
@@ -264,7 +279,7 @@ exports to:
 Then we can reference @fig-elephant.
 ```
 
-Attribute values are quoted only when they contain whitespace, `"`, or `}`. An image that appears inside running text exports as a plain `![](path)`, without caption or attributes.
+Attribute values follow the same quoting rules as for special blocks: as written, except that an unquoted value containing whitespace or `}` is quoted. An image that appears inside running text exports as a plain `![](path)`, without caption or attributes.
 
 ### Subscripts and superscripts
 
