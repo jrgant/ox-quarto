@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto article-layout column
+# key: <qcol
+# --
+#+BEGIN_column-${1:$$(yas-choose-value '("body" "body-outset" "body-outset-left" "body-outset-right" "page" "page-left" "page-right" "page-inset" "page-inset-left" "page-inset-right" "screen" "screen-left" "screen-right" "screen-inset" "screen-inset-left" "screen-inset-right" "screen-inset-shaded" "margin"))}
+$0
+#+END_column-$1

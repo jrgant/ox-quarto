@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto speaker notes (revealjs)
+# key: <qnotes
+# --
+#+BEGIN_notes
+$0
+#+END_notes

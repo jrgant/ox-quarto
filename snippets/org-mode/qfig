@@ -1,0 +1,16 @@
+# -*- mode: snippet -*-
+# name: Quarto figure panel with subfigures
+# key: <qfig
+# --
+#+BEGIN__div :id fig-${1:panel} :layout-ncol ${2:2}
+#+CAPTION: ${3:First subcaption}
+#+NAME: fig-${4:first}
+[[file:${5:first.png}]]
+
+#+CAPTION: ${6:Second subcaption}
+#+NAME: fig-${7:second}
+[[file:${8:second.png}]]
+
+${9:Panel caption.}
+#+END__div
+$0

@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto content-visible
+# key: <qvis
+# --
+#+BEGIN_content-visible :${1:$$(yas-choose-value '("when-format" "unless-format"))} "${2:$$(yas-choose-value '("html" "html:js" "pdf" "latex" "typst" "docx" "revealjs" "epub" "markdown"))}"
+$0
+#+END_content-visible

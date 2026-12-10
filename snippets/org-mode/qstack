@@ -1,0 +1,12 @@
+# -*- mode: snippet -*-
+# name: Quarto r-stack of fragments (revealjs)
+# key: <qstack
+# --
+#+BEGIN_r-stack
+#+ATTR_QUARTO: :class fragment
+[[file:${1:first.png}]]
+
+#+ATTR_QUARTO: :class fragment
+[[file:${2:second.png}]]
+#+END_r-stack
+$0

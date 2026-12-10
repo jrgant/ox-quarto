@@ -1,0 +1,11 @@
+# -*- mode: snippet -*-
+# name: Quarto tabset
+# key: <qtabset
+# --
+#+BEGIN_panel-tabset${1: :group "${2:group}"}
+#+MD: ## ${3:Tab 1}
+$4
+
+#+MD: ## ${5:Tab 2}
+$0
+#+END_panel-tabset

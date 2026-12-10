@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto callout
+# key: <qcallout
+# --
+#+BEGIN_callout-${1:$$(yas-choose-value '("note" "tip" "warning" "caution" "important"))}${2: :title "${3:Title}"}${4: :collapse "${5:$$(yas-choose-value '("true" "false"))}"}
+$0
+#+END_callout-$1

@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto proof
+# key: <qproof
+# --
+#+BEGIN_proof
+$0
+#+END_proof

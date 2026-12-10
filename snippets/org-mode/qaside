@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto slide aside (revealjs)
+# key: <qaside
+# --
+#+BEGIN_aside
+$0
+#+END_aside

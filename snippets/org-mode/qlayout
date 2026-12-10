@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto layout div
+# key: <qlayout
+# --
+#+BEGIN__div ${1::layout-ncol ${2:2}}
+$0
+#+END__div

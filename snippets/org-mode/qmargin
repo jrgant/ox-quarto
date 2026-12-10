@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto margin column
+# key: <qmargin
+# --
+#+BEGIN_column-margin
+$0
+#+END_column-margin

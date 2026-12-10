@@ -1,0 +1,13 @@
+# -*- mode: snippet -*-
+# name: Quarto slide columns (revealjs)
+# key: <qcols
+# --
+#+BEGIN_columns
+#+BEGIN_column :width "${1:50%}"
+$2
+#+END_column
+
+#+BEGIN_column :width "${3:50%}"
+$0
+#+END_column
+#+END_columns

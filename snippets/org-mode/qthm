@@ -1,0 +1,8 @@
+# -*- mode: snippet -*-
+# name: Quarto theorem-type div (thm, lem, def, ...)
+# key: <qthm
+# --
+#+BEGIN__div :id ${1:$$(yas-choose-value '("thm" "lem" "cor" "prp" "cnj" "def" "exm" "exr" "sol" "rem" "alg"))}-${2:label}
+${3:#+MD: ## ${4:Name}
+}$0
+#+END__div

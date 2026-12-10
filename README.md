@@ -161,7 +161,28 @@ The reserved block name `_div` exports a div without a class, for when only an i
 #+END__div
 ```
 
-exports to `::: {#fig-panel layout-ncol=2}`. With no id, classes or attributes, it exports to a bare `:::`.
+exports to `::: {#fig-panel layout-ncol=2}`. With no id, classes or attributes, it exports to a bare `:::`. Note the double underscore: the block name is `_div`.
+
+Parameters can also go on the `#+BEGIN__div` line. This is how to write Quarto's theorem-type divs (`thm`, `lem`, `cor`, `prp`, `cnj`, `def`, `exm`, `exr`, `sol`, `rem`, `alg`), with the theorem's name given as a heading through a `#+MD:` line, since an Org headline cannot appear inside a block:
+
+```org
+#+BEGIN__div :id thm-line
+#+MD: ## Line
+The equation of any straight line is $y = mx + b$.
+#+END__div
+```
+
+exports to:
+
+```markdown
+::: {#thm-line}
+## Line
+
+The equation of any straight line is $y = mx + b$.
+:::
+```
+
+and can be cited with `[[thm-line]]`. The `<qlayout`, `<qfig` and `<qthm` [snippets](#snippets) insert `_div` blocks.
 
 #### Callout titles
 
@@ -203,6 +224,44 @@ This is a collapsible note.
 ```
 
 Attribute values are passed through as you write them, so quoting is up to you: `:collapse true` gives `collapse=true` and `:collapse "true"` gives `collapse="true"`. An unquoted value containing whitespace or `}` is quoted automatically, since it would otherwise break the attribute block. `:id`, `:class` and `:title` are not attributes, so quotes around them are dropped.
+
+#### Snippets
+
+Optional [yasnippet](https://github.com/joaotavora/yasnippet) snippets for common Quarto divs live in `snippets/org-mode/`. They are loaded by `ox-quarto-snippets.el`, which is separate from `ox-quarto.el` so that yasnippet is not a dependency. Load it once yasnippet is loaded:
+
+```elisp
+(with-eval-after-load 'yasnippet
+  (require 'ox-quarto-snippets))
+```
+
+or, with `use-package` (Doom: `use-package!`), pointing at the repository:
+
+```elisp
+(use-package ox-quarto-snippets
+  :load-path "~/path/to/ox-quarto/"
+  :after yasnippet)
+```
+
+In an Org buffer, type a key, including its leading `<`, and press `TAB`: `<qcallout` `TAB` inserts a callout block and replaces the `<qcallout` you typed. Fields with a fixed set of values (callout type, output format, column width class, theorem prefix, fragment effect) offer a list to pick from. After editing a snippet file, run `M-x yas-reload-all`.
+
+| Key | Inserts |
+|---|---|
+| `<qcallout` | Callout; choose the type, with optional `:title` and `:collapse` |
+| `<qvis` / `<qhide` | `content-visible` / `content-hidden` with `when-format` or `unless-format` |
+| `<qmargin` | `column-margin` |
+| `<qcol` | Any article-layout column (`column-page`, `column-screen-inset-shaded`, …) |
+| `<qtabset` | `panel-tabset` with two tabs (headings written as `#+MD: ## Tab`) |
+| `<qlayout` | Unnamed div with `:layout-ncol` (or edit to `:layout "[[1,1],[1]]"`) |
+| `<qfig` | Figure panel with two captioned subfigures |
+| `<qthm` | Theorem-type div; choose the prefix (`thm`, `lem`, `def`, `exm`, …) |
+| `<qproof` | Unnumbered proof |
+| `<qcols` | Reveal.js two-column slide (`columns` with two `column :width` blocks) |
+| `<qnotes` | Reveal.js speaker notes |
+| `<qinc` | Reveal.js `incremental` / `nonincremental` list |
+| `<qfrag` | Reveal.js fragment, with optional effect class and `:fragment-index` |
+| `<qstack` | Reveal.js `r-stack` of image fragments |
+| `<qfit` | Reveal.js `r-fit-text` |
+| `<qaside` | Reveal.js slide aside |
 
 ### Footnotes
 

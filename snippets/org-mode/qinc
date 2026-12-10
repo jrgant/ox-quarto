@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto incremental / nonincremental list (revealjs)
+# key: <qinc
+# --
+#+BEGIN_${1:$$(yas-choose-value '("incremental" "nonincremental"))}
+- $0
+#+END_$1

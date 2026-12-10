@@ -1,0 +1,7 @@
+# -*- mode: snippet -*-
+# name: Quarto fit text (revealjs)
+# key: <qfit
+# --
+#+BEGIN_r-fit-text
+$0
+#+END_r-fit-text
